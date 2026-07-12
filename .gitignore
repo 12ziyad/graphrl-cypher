@@ -1,0 +1,32 @@
+.env
+.env.*
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Model/checkpoint files
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.gguf
+checkpoint-*/
+outputs/checkpoint-*/
+models/
+
+# Hugging Face / training caches
+.cache/
+huggingface/
+wandb/
+runs/
+
+# OS files
+.DS_Store
+Thumbs.db
