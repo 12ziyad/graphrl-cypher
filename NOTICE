@@ -1,0 +1,16 @@
+GraphRL-Cypher
+
+The files in sft20k_adapter/ are modifications or derivative artifacts created
+by supervised fine-tuning of Qwen2.5-Coder-3B-Instruct for Text2Cypher research.
+
+Improved using Qwen.
+
+Qwen is licensed under the Qwen RESEARCH LICENSE AGREEMENT, Copyright (c)
+Alibaba Cloud. All Rights Reserved.
+
+The full Qwen Research License Agreement is included at:
+THIRD_PARTY_LICENSES/QWEN_RESEARCH_LICENSE.txt
+
+The training and evaluation data are derived from neo4j/text2cypher-2025v1,
+published by Neo4j under the Apache License 2.0:
+https://huggingface.co/datasets/neo4j/text2cypher-2025v1

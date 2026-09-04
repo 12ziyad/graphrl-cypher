@@ -1,0 +1,11 @@
+# The original full environment lockfile was not retained.
+accelerate
+bitsandbytes>=0.46.1
+datasets
+neo4j
+pandas
+peft==0.19.1
+safetensors
+streamlit
+torch
+transformers>=4.37

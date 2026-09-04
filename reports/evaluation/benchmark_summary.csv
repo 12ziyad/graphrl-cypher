@@ -1,0 +1,3 @@
+model,test_rows,avg_normalized_character_similarity,exact_match_rate,weak_cypher_keyword_rate
+base_qwen,20,0.3204,0.0000,1.0000
+sft20k_adapter,20,0.6674,0.0000,1.0000

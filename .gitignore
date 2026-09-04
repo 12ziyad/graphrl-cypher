@@ -21,11 +21,22 @@ checkpoint-*/
 outputs/checkpoint-*/
 models/
 
+# This verified adapter is intentionally published through Git LFS.
+!sft20k_adapter/
+!sft20k_adapter/adapter_model.safetensors
+
 # Hugging Face / training caches
 .cache/
 huggingface/
 wandb/
 runs/
+
+# Generated datasets and rerun outputs
+data/
+outputs/
+
+# Streamlit secrets
+.streamlit/secrets.toml
 
 # OS files
 .DS_Store

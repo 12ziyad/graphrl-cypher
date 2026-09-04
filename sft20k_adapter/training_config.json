@@ -1,0 +1,56 @@
+{
+  "artifact_type": "peft_lora_adapter",
+  "base_model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "dataset": "neo4j/text2cypher-2025v1",
+  "dataset_revision": null,
+  "python_version": "3.12",
+  "training_examples": 20000,
+  "epochs": 1,
+  "max_sequence_length": 1536,
+  "per_device_train_batch_size": 1,
+  "gradient_accumulation_steps": 8,
+  "learning_rate": 0.0002,
+  "warmup_ratio": 0.03,
+  "lr_scheduler_type": "cosine",
+  "optimizer": "paged_adamw_8bit",
+  "gradient_checkpointing": true,
+  "quantization": {
+    "load_in_4bit": true,
+    "type": "nf4",
+    "double_quantization": true
+  },
+  "lora": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "bias": "none",
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "recorded_result": {
+    "train_steps": 2500,
+    "aggregate_train_loss": 0.09105,
+    "elapsed_seconds": 15762,
+    "hardware": "NVIDIA A10G",
+    "maximum_allocated_gpu_memory_gib": 6.39,
+    "trainable_parameters": 29933568,
+    "loaded_parameters": 3115872256,
+    "trainable_percent": 0.9607
+  },
+  "known_library_versions": {
+    "peft": "0.19.1",
+    "bitsandbytes_minimum": "0.46.1"
+  },
+  "notes": [
+    "The original dataset revision was not recorded.",
+    "The original complete package-version lockfile was not retained.",
+    "Values are transcribed from the shipped scripts, adapter config, and training log."
+  ]
+}

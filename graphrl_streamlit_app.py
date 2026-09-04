@@ -8,9 +8,9 @@ ROOT = Path(__file__).resolve().parent
 
 PAGES = [
     "Overview",
-    "Playground",
-    "Benchmark & Optimization",
-    "Test Suite",
+    "Illustrative Playground",
+    "Recorded Benchmark",
+    "UI Fixture Checks",
     "Project Details",
 ]
 
@@ -482,7 +482,7 @@ def verification_table(graph_name, base, sft):
 
 def score_badge(score):
     cls = "low" if score < 60 else ""
-    return f'<span class="score-badge {cls}">Local Score: {score}/100</span>'
+    return f'<span class="score-badge {cls}">UI heuristic: {score}/100</span>'
 
 
 def render_header():
@@ -497,9 +497,9 @@ def render_header():
     )
     cols = st.columns(4)
     cols[0].metric("Training Examples", "20,000")
-    cols[1].metric("Base Similarity", "0.3204")
-    cols[2].metric("SFT Similarity", "0.6674")
-    cols[3].metric("Improvement", "+108%")
+    cols[1].metric("Base char similarity (N=20)", "0.3204")
+    cols[2].metric("SFT char similarity (N=20)", "0.6674")
+    cols[3].metric("Absolute change", "+0.3470")
     st.write("")
 
 
@@ -791,10 +791,10 @@ if "playground_question" not in st.session_state:
 # Sidebar
 # -----------------------------
 st.sidebar.markdown("## GraphRL-Cypher")
-st.sidebar.markdown("**Current system**")
-st.sidebar.markdown("SFT-20k QLoRA Adapter")
+st.sidebar.markdown("**Published artifact**")
+st.sidebar.markdown("SFT-20k QLoRA evidence")
 st.sidebar.markdown("**Demo mode**")
-st.sidebar.markdown("In-memory graph execution")
+st.sidebar.markdown("Deterministic in-memory fixtures")
 st.sidebar.radio("Navigation", PAGES, key="page")
 
 
@@ -803,13 +803,18 @@ st.sidebar.radio("Navigation", PAGES, key="page")
 # -----------------------------
 def page_overview():
     st.subheader("Overview")
+    st.info(
+        "This interface is an artifact viewer. It does not load Qwen or the "
+        "adapter and it does not connect to Neo4j. Its playground outputs are "
+        "deterministic UI fixtures, not fresh model generations."
+    )
 
     c1, c2, c3 = st.columns(3)
     with c1:
         st.markdown(
             """
 <div class="card">
-    <strong>What the system does</strong><br>
+    <strong>Research target</strong><br>
     <span class="muted">Natural language question -> Cypher query -> answer table</span>
 </div>
 """,
@@ -840,7 +845,7 @@ def page_overview():
     f1, a1, f2, a2, f3 = st.columns([1.2, 0.25, 1.2, 0.25, 1.2])
     f1.markdown('<div class="flow-step"><strong>Question</strong><br><span class="muted">User asks in plain English</span></div>', unsafe_allow_html=True)
     a1.markdown('<div class="flow-arrow">-></div>', unsafe_allow_html=True)
-    f2.markdown('<div class="flow-step"><strong>Cypher</strong><br><span class="muted">Adapter-style query generation</span></div>', unsafe_allow_html=True)
+    f2.markdown('<div class="flow-step"><strong>Cypher</strong><br><span class="muted">Illustrative query template</span></div>', unsafe_allow_html=True)
     a2.markdown('<div class="flow-arrow">-></div>', unsafe_allow_html=True)
     f3.markdown('<div class="flow-step"><strong>Answer</strong><br><span class="muted">Rows from built-in graph data</span></div>', unsafe_allow_html=True)
 
@@ -861,7 +866,11 @@ def page_overview():
 
 
 def page_playground():
-    st.subheader("Playground")
+    st.subheader("Illustrative Playground")
+    st.warning(
+        "The queries and rows on this page are scripted in-memory examples. "
+        "They are not outputs from the published adapter or a live database."
+    )
 
     active_graph = st.session_state.playground_graph
     graph_options = list(GRAPHS.keys())
@@ -910,15 +919,15 @@ def page_playground():
     st.markdown("### Result Table")
     st.dataframe(pd.DataFrame(result["sft"]["rows"]), hide_index=True, use_container_width=True)
 
-    st.markdown("### Model Output Comparison")
+    st.markdown("### Scripted UI Comparison")
     left, right = st.columns(2)
     with left:
-        st.markdown("#### Base Qwen Output")
-        st.caption("Baseline comparison output")
+        st.markdown("#### Illustrative baseline query")
+        st.caption("Generic scripted baseline used only by this UI")
         st.code(result["base"]["cypher"], language="cypher")
         st.markdown(score_badge(result["base_score"]), unsafe_allow_html=True)
     with right:
-        st.markdown("#### SFT-20k QLoRA Output")
+        st.markdown("#### Illustrative SFT-style query")
         st.code(result["sft"]["cypher"], language="cypher")
         st.markdown(score_badge(result["sft_score"]), unsafe_allow_html=True)
 
@@ -927,14 +936,19 @@ def page_playground():
 
 
 def page_benchmark():
-    st.subheader("Benchmark & Optimization")
+    st.subheader("Recorded Benchmark")
+    st.warning(
+        "These values come from 20 held-out generations scored with normalized "
+        "character-sequence similarity. They are not execution accuracy or "
+        "semantic correctness; exact matches were 0/20 for both models."
+    )
     metrics = [
         ("Dataset", "neo4j/text2cypher-2025v1"),
         ("Training rows", "20,000"),
         ("Base similarity", "0.3204"),
         ("SFT-20k similarity", "0.6674"),
         ("Absolute improvement", "+0.3470"),
-        ("Relative improvement", "+108%"),
+        ("Rows improved / regressed", "18 / 2"),
         ("Final train loss", "0.09105"),
         ("Trainable params", "0.9607%"),
         ("GPU", "NVIDIA A10G"),
@@ -965,14 +979,14 @@ def page_benchmark():
     )
     st.dataframe(benchmark_df, hide_index=True, use_container_width=True)
 
-    st.markdown("### Optimization Proof")
+    st.markdown("### Recorded Training Evidence")
     proof_df = pd.DataFrame(
         {
             "Evidence": [
                 "QLoRA trained only adapter parameters instead of full model.",
                 "Only 0.9607% parameters were trainable.",
                 "Final loss reached 0.09105.",
-                "Similarity improved by +0.3470.",
+                "Mean character similarity changed by +0.3470 on 20 rows.",
             ]
         }
     )
@@ -980,14 +994,19 @@ def page_benchmark():
 
 
 def page_test_suite():
-    st.subheader("Test Suite")
+    st.subheader("UI Fixture Checks")
+    st.info(
+        "These checks exercise deterministic display fixtures and a local "
+        "keyword heuristic. They do not test the model, parse Cypher, or run "
+        "queries on Neo4j."
+    )
     records = build_test_records()
     summary = {
-        "Total Tests": len(records),
-        "Passed Tests": int((records["Status"] == "Pass").sum()),
-        "Average Base Score": round(float(records["Base Score"].mean()), 1),
-        "Average SFT Score": round(float(records["SFT Score"].mean()), 1),
-        "Safe Queries": int(sum(is_read_only(cypher) for cypher in records["SFT Cypher"])),
+        "Total fixtures": len(records),
+        "Meeting heuristic": int((records["Status"] == "Pass").sum()),
+        "Mean baseline heuristic": round(float(records["Base Score"].mean()), 1),
+        "Mean SFT-style heuristic": round(float(records["SFT Score"].mean()), 1),
+        "Read-only fixtures": int(sum(is_read_only(cypher) for cypher in records["SFT Cypher"])),
     }
     cols = st.columns(5)
     for col, (label, value) in zip(cols, summary.items()):
@@ -1021,11 +1040,13 @@ def page_project_details():
         [
             {"Purpose": "Dataset preparation", "File / Folder": "src/sft/prepare_20k.py"},
             {"Purpose": "Training script", "File / Folder": "src/sft/train_sft_20k.py"},
-            {"Purpose": "Training log", "File / Folder": "train_sft_20k.log"},
+            {"Purpose": "Complete training log", "File / Folder": "reports/training/train_sft_20k.log"},
             {"Purpose": "Adapter weights", "File / Folder": "sft20k_adapter/adapter_model.safetensors"},
-            {"Purpose": "Benchmark summary", "File / Folder": "TEACHER_BENCHMARK_SUMMARY.csv"},
-            {"Purpose": "Benchmark report", "File / Folder": "TEACHER_BENCHMARK_REPORT.md"},
-            {"Purpose": "Demo UI", "File / Folder": "graphrl_streamlit_app.py"},
+            {"Purpose": "Benchmark summary", "File / Folder": "reports/evaluation/benchmark_summary.csv"},
+            {"Purpose": "Benchmark report", "File / Folder": "reports/evaluation/benchmark_report.md"},
+            {"Purpose": "Raw model generations", "File / Folder": "reports/evaluation/base_vs_sft20k_20.jsonl"},
+            {"Purpose": "Live CUDA UI", "File / Folder": "src/ui/app.py"},
+            {"Purpose": "In-memory artifact viewer", "File / Folder": "graphrl_streamlit_app.py"},
         ]
     )
     st.dataframe(files_df, hide_index=True, use_container_width=True)
@@ -1055,7 +1076,7 @@ RETURN m.title AS movie""",
             {"Parameter": "Epochs", "Value": "1"},
             {"Parameter": "Batch size", "Value": "1 per device"},
             {"Parameter": "Optimizer", "Value": "paged_adamw_8bit"},
-            {"Parameter": "Max sequence length", "Value": "1024"},
+            {"Parameter": "Max sequence length", "Value": "1536"},
         ]
     )
     st.dataframe(hyper_df, hide_index=True, use_container_width=True)
@@ -1067,14 +1088,22 @@ RETURN m.title AS movie""",
 |   `-- sft/
 |       `-- train_20k.jsonl
 |-- src/
-|   `-- sft/
-|       |-- prepare_20k.py
-|       `-- train_sft_20k.py
+|   |-- sft/
+|   |   |-- prepare_20k.py
+|   |   `-- train_sft_20k.py
+|   |-- eval/
+|   |   `-- base_vs_sft20k.py
+|   `-- ui/
+|       `-- app.py
 |-- sft20k_adapter/
 |   `-- adapter_model.safetensors
-|-- TEACHER_BENCHMARK_SUMMARY.csv
-|-- TEACHER_BENCHMARK_REPORT.md
-|-- train_sft_20k.log
+|-- reports/
+|   |-- evaluation/
+|   |   |-- base_vs_sft20k_20.jsonl
+|   |   |-- benchmark_summary.csv
+|   |   `-- benchmark_report.md
+|   `-- training/
+|       `-- train_sft_20k.log
 `-- graphrl_streamlit_app.py""",
         language="text",
     )
@@ -1084,11 +1113,11 @@ render_header()
 
 if st.session_state.page == "Overview":
     page_overview()
-elif st.session_state.page == "Playground":
+elif st.session_state.page == "Illustrative Playground":
     page_playground()
-elif st.session_state.page == "Benchmark & Optimization":
+elif st.session_state.page == "Recorded Benchmark":
     page_benchmark()
-elif st.session_state.page == "Test Suite":
+elif st.session_state.page == "UI Fixture Checks":
     page_test_suite()
 else:
     page_project_details()
